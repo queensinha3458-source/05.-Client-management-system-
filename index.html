@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ClientFlow — Client Management System</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-icon">CF</div>
+        <div>
+          <h2>ClientFlow</h2>
+          <span>Client CRM</span>
+        </div>
+      </div>
+
+      <nav class="nav-menu">
+        <button class="nav-btn active" data-tab="dashboard">
+          <span>📊</span> Dashboard
+        </button>
+        <button class="nav-btn" data-tab="clients">
+          <span>👥</span> Clients
+        </button>
+        <button class="nav-btn" data-tab="projects">
+          <span>📁</span> Projects
+        </button>
+        <button class="nav-btn" data-tab="interactions">
+          <span>💬</span> Interactions
+        </button>
+        <button class="nav-btn" data-tab="invoices">
+          <span>🧾</span> Invoices
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button id="themeToggle" class="btn btn-outline full-width">🌙 Dark Mode</button>
+        <button id="resetDemoBtn" class="btn btn-danger-outline full-width">↺ Reset Demo Data</button>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="menuToggle" class="icon-btn mobile-only" aria-label="Toggle Menu">☰</button>
+          <h1 id="pageTitle">Dashboard</h1>
+        </div>
+        <div class="topbar-actions">
+          <button id="exportJsonBtn" class="btn btn-outline">⬇ Export JSON</button>
+          <label class="btn btn-outline file-label">
+            ⬆ Import JSON
+            <input type="file" id="importJsonInput" accept="application/json" hidden />
+          </label>
+          <button id="quickAddClientBtn" class="btn btn-primary">+ Add Client</button>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- Dashboard -->
+        <section id="tab-dashboard" class="tab-section active">
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-label">Total Clients</div>
+              <div class="stat-value primary" id="statClients">0</div>
+              <div class="stat-sub" id="statActiveClients">0 active</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Active Projects</div>
+              <div class="stat-value" id="statProjects">0</div>
+              <div class="stat-sub" id="statPipelineValue">৳0 pipeline</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Logged Interactions</div>
+              <div class="stat-value warning" id="statInteractions">0</div>
+              <div class="stat-sub">Calls, emails & meetings</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Collected Revenue</div>
+              <div class="stat-value success" id="statPaidRevenue">৳0</div>
+              <div class="stat-sub" id="statPendingRevenue">৳0 pending</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>Recent Client Projects</h3>
+              <button class="btn btn-sm btn-outline" data-goto="projects">View All</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Project</th>
+                    <th>Client</th>
+                    <th>Budget</th>
+                    <th>Deadline</th>
+                    <th>Stage</th>
+                  </tr>
+                </thead>
+                <tbody id="recentProjectsBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Clients -->
+        <section id="tab-clients" class="tab-section">
+          <div class="toolbar">
+            <input type="text" id="clientSearch" class="input" placeholder="Search by name, company, email, or phone..." />
+            <select id="clientStatusFilter" class="input" style="max-width:180px;">
+              <option value="All">All Statuses</option>
+              <option value="Active">Active</option>
+              <option value="Lead">Lead</option>
+              <option value="Inactive">Inactive</option>
+            </select>
+            <button id="openAddClientModal" class="btn btn-primary">+ Add Client</button>
+          </div>
+          <div class="card">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>CID</th>
+                    <th>Client & Company</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="clientsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Projects -->
+        <section id="tab-projects" class="tab-section">
+          <div class="card">
+            <div class="card-header">
+              <h3>Create Client Project</h3>
+            </div>
+            <form id="projectForm" class="form-row-5">
+              <select id="projClientSelect" class="input" required></select>
+              <input type="text" id="projTitleInput" class="input" placeholder="Project title (e.g. Website Redesign)" required />
+              <input type="number" id="projBudgetInput" class="input" min="0" placeholder="Budget (৳)" required />
+              <input type="date" id="projDeadlineInput" class="input" required />
+              <button type="submit" class="btn btn-primary">Add Project</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>Projects Pipeline</h3>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Project</th>
+                    <th>Client</th>
+                    <th>Budget</th>
+                    <th>Deadline</th>
+                    <th>Stage</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="projectsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Interactions -->
+        <section id="tab-interactions" class="tab-section">
+          <div class="card">
+            <div class="card-header">
+              <h3>Log Interaction</h3>
+            </div>
+            <form id="interactionForm" class="form-row-4">
+              <select id="interClientSelect" class="input" required></select>
+              <select id="interTypeInput" class="input">
+                <option value="Call">Call</option>
+                <option value="Email">Email</option>
+                <option value="Meeting">Meeting</option>
+                <option value="Note">Note</option>
+              </select>
+              <input type="text" id="interSummaryInput" class="input" placeholder="Summary / next follow-up" required />
+              <button type="submit" class="btn btn-primary">Log</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>Interaction History</h3>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Client</th>
+                    <th>Type</th>
+                    <th>Summary</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="interactionsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Invoices -->
+        <section id="tab-invoices" class="tab-section">
+          <div class="card">
+            <div class="card-header">
+              <h3>Create Invoice</h3>
+            </div>
+            <form id="invoiceForm" class="form-row-4">
+              <select id="invClientSelect" class="input" required></select>
+              <input type="text" id="invDescInput" class="input" placeholder="Description (e.g. Milestone 1)" required />
+              <input type="number" id="invAmountInput" class="input" min="0" placeholder="Amount (৳)" required />
+              <button type="submit" class="btn btn-primary">Create</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>Invoices Ledger</h3>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Invoice #</th>
+                    <th>Client</th>
+                    <th>Description</th>
+                    <th>Amount</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="invoicesTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Client Modal -->
+  <div class="modal-backdrop" id="clientModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="clientModalTitle">Add Client</h3>
+        <button class="icon-btn" data-close="clientModal">✕</button>
+      </div>
+      <form id="clientForm" class="form-stack">
+        <input type="hidden" id="clientDocIdInput" />
+        <div class="form-row">
+          <label>
+            <span>Client ID</span>
+            <input type="text" id="clientCodeInput" class="input" placeholder="e.g. CLT-101" required />
+          </label>
+          <label>
+            <span>Status</span>
+            <select id="clientStatusInput" class="input">
+              <option value="Active">Active</option>
+              <option value="Lead">Lead</option>
+              <option value="Inactive">Inactive</option>
+            </select>
+          </label>
+        </div>
+        <div class="form-row">
+          <label>
+            <span>Contact Name</span>
+            <input type="text" id="clientNameInput" class="input" required />
+          </label>
+          <label>
+            <span>Company</span>
+            <input type="text" id="clientCompanyInput" class="input" required />
+          </label>
+        </div>
+        <div class="form-row">
+          <label>
+            <span>Email</span>
+            <input type="email" id="clientEmailInput" class="input" required />
+          </label>
+          <label>
+            <span>Phone</span>
+            <input type="text" id="clientPhoneInput" class="input" required />
+          </label>
+        </div>
+        <label>
+          <span>Notes</span>
+          <input type="text" id="clientNotesInput" class="input" placeholder="Optional preferences or address" />
+        </label>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" data-close="clientModal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Client</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container"></div>
+  <script src="script.js"></script>
+</body>
+</html>
